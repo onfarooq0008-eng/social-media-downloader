@@ -4,7 +4,12 @@
 # Debian (glibc), not Alpine: @ffmpeg-installer and the yt-dlp binary both
 # need glibc.
 FROM node:22-bookworm-slim AS base
-RUN corepack enable
+# python3 (3.11 on bookworm) is needed at INSTALL time too: youtube-dl-exec's
+# preinstall check fails without it. yt-dlp also runs on it at runtime.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends python3 ca-certificates \
+ && rm -rf /var/lib/apt/lists/* \
+ && corepack enable
 WORKDIR /app
 
 # ---------- deps ----------
@@ -33,9 +38,9 @@ RUN pnpm build
 
 # ---------- runtime ----------
 FROM base AS runner
-# python3: yt-dlp runs on it. ffmpeg: slideshow rendering / audio / merging.
+# ffmpeg: slideshow rendering / audio / merging. (python3 comes from base.)
 RUN apt-get update \
- && apt-get install -y --no-install-recommends python3 ffmpeg curl ca-certificates \
+ && apt-get install -y --no-install-recommends ffmpeg curl \
  && rm -rf /var/lib/apt/lists/*
 
 ENV NODE_ENV=production \
