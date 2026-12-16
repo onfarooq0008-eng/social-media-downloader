@@ -25,12 +25,11 @@ FROM deps AS builder
 COPY . .
 
 # NEXT_PUBLIC_* values are baked into the bundle at build time.
-ARG NEXT_PUBLIC_SITE_URL=""
-ARG NEXT_PUBLIC_POSTHOG_KEY=""
-ARG NEXT_PUBLIC_CF_BEACON_TOKEN=""
+# The app does `new URL(NEXT_PUBLIC_SITE_URL)`, so it must NEVER be an empty
+# string (the build crashes with "Invalid URL"). Change the default below to
+# your real address, e.g. https://your-app.koyeb.app or https://yourdomain.com
+ARG NEXT_PUBLIC_SITE_URL="http://localhost:3000"
 ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
-    NEXT_PUBLIC_POSTHOG_KEY=$NEXT_PUBLIC_POSTHOG_KEY \
-    NEXT_PUBLIC_CF_BEACON_TOKEN=$NEXT_PUBLIC_CF_BEACON_TOKEN \
     NEXT_TELEMETRY_DISABLED=1
 
 # Plain `next build` (Node server), NOT `cf:build` (static export for Cloudflare).
