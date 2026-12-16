@@ -1,0 +1,17 @@
+node_modules
+.next
+out
+.git
+.github
+.wrangler
+.env
+.env.*
+!.env.sample
+docs
+video
+lessons
+*.md
+!README.md
+Dockerfile
+docker-compose.yml
+.dockerignore
